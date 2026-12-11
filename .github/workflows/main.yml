@@ -16,11 +16,14 @@ jobs:
 
       - name: Setup Pinggy Tunnel
         run: |
-          # Pinggy के लिए SSH कमांड चलाना
-          Start-Process -FilePath "ssh" -ArgumentList "-p 443 -R0:127.0.0.1:3389 tcp@free.pinggy.io -o StrictHostKeyChecking=no" -NoNewWindow -RedirectStandardOutput "C:\pinggy.log"
-          Start-Sleep -Seconds 25
-          # सिर्फ URL वाली लाइन ढूंढना
-          Get-Content C:\pinggy.log | Select-String "tcp://"
+          # Pinggy को एक अलग जॉब में चलाना ताकि उसका आउटपुट मिल सके
+          $job = Start-Job -ScriptBlock {
+              ssh -t -p 443 -R0:127.0.0.1:3389 tcp@free.pinggy.io -o StrictHostKeyChecking=no
+          }
+          # 20 सेकंड का इंतजार करना
+          Start-Sleep -Seconds 20
+          # जॉब का पूरा आउटपुट दिखाना
+          Receive-Job -Job $job
 
       - name: Keep Alive
         run: |
