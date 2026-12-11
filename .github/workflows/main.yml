@@ -14,17 +14,19 @@ jobs:
           net user rdpuser "Admin@12345!" /add
           net localgroup administrators rdpuser /add
 
-      - name: Setup Pinggy Tunnel
+      - name: Setup Pinggy Tunnel & Keep Alive
         run: |
-          # Pinggy को एक अलग जॉब में चलाना ताकि उसका आउटपुट मिल सके
-          $job = Start-Job -ScriptBlock {
-              ssh -t -p 443 -R0:127.0.0.1:3389 tcp@free.pinggy.io -o StrictHostKeyChecking=no
-          }
-          # 20 सेकंड का इंतजार करना
-          Start-Sleep -Seconds 20
-          # जॉब का पूरा आउटपुट दिखाना
-          Receive-Job -Job $job
+          # SSH प्रोसेस शुरू करो और आउटपुट को अलग-अलग फाइलों में सेव करो
+          $proc = Start-Process -FilePath "ssh" -ArgumentList "-p 443 -R0:127.0.0.1:3389 tcp@free.pinggy.io -o StrictHostKeyChecking=no" -NoNewWindow -RedirectStandardOutput "C:\pinggy_out.log" -RedirectStandardError "C:\pinggy_err.log" -PassThru
 
-      - name: Keep Alive
-        run: |
-          Start-Sleep -Seconds 21600
+          # 15 सेकंड रुको ताकि Pinggy अपना URL जनरेट कर दे
+          Start-Sleep -Seconds 15
+
+          # URL को स्क्रीन पर प्रिंट करो
+          Write-Host "================ YOUR PINGGY URL ================"
+          Get-Content "C:\pinggy_out.log"
+          Get-Content "C:\pinggy_err.log"
+          Write-Host "================================================="
+
+          # सर्वर को जिंदा रखने के लिए SSH प्रोसेस का इंतजार करो
+          Wait-Process -Id $proc.Id
