@@ -18,8 +18,9 @@ jobs:
         run: |
           # Pinggy के लिए SSH कमांड चलाना
           Start-Process -FilePath "ssh" -ArgumentList "-p 443 -R0:127.0.0.1:3389 tcp@free.pinggy.io -o StrictHostKeyChecking=no" -NoNewWindow -RedirectStandardOutput "C:\pinggy.log"
-          Start-Sleep -Seconds 15
-          Get-Content C:\pinggy.log
+          Start-Sleep -Seconds 25
+          # सिर्फ URL वाली लाइन ढूंढना
+          Get-Content C:\pinggy.log | Select-String "tcp://"
 
       - name: Keep Alive
         run: |
